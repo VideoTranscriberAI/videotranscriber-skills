@@ -28,6 +28,10 @@ claude mcp add --transport http --scope user videotranscriber https://videotrans
 
 Open `/mcp`, select the server, authenticate and check freshly loaded tools. A static Authorization header selects Key authentication. Leaving the plugin Key field empty does not turn that plugin entry into an OAuth server. [Claude Code MCP documentation](https://code.claude.com/docs/en/mcp)
 
+### OpenClaw
+
+Use the [OpenClaw Gateway connection guide](openclaw.md) to reuse the active account, choose shared or per-user OAuth, or manage an existing API Key connection.
+
 ### Other local clients
 
 | Active client | First connection and verification |

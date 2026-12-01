@@ -43,6 +43,16 @@ If you already use the Claude marketplace plugin's private API Key form, continu
 /plugin install videotranscriber-skills@video-transcriber-ai
 ```
 
+### OpenClaw / ClawHub
+
+Install [Video Transcriber AI Skills](https://clawhub.ai/plugins/videotranscriber-skills) from ClawHub:
+
+```bash
+openclaw plugins install clawhub:videotranscriber-skills@latest
+```
+
+With bundle 0.5.0 or later, ask **“Help me connect Video Transcriber AI.”** A working Gateway connection is reused. New users can sign in through OpenClaw's native OAuth. Version 0.4.2 uses API Key setup. [OpenClaw connection guide](skills/setup-videotranscriber/references/openclaw.md) · [Package and release instructions](docs/CLAWHUB.md)
+
 ### WorkBuddy and other local clients
 
 WorkBuddy imports the three per-Skill ZIPs through **Skills → Add Skill → Upload Skill**. Its separate Token connector uses a private API Key form. [WorkBuddy packages](docs/WORKBUDDY.md)

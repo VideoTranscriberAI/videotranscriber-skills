@@ -15,6 +15,8 @@ For OAuth or other host-managed credentials, reconnect and verify authenticated 
 
 Accept a user-provided, publicly accessible media URL. These tools do not upload local files; ask for a supported public media URL if needed. Do not publish a private file to obtain one. For an existing task, use its task ID without creating another transcription.
 
+On OpenClaw, use the active Gateway's native tools for both OAuth and API Key. If they are missing, return to the Gateway setup in `setup-videotranscriber`. Neither Python helper supports OpenClaw.
+
 Read [the tool contract](references/tool-contract.md) before constructing tool arguments or interpreting feature-specific errors. The connected tool schema takes precedence if its contract has changed.
 
 Default to `basic`, language `auto`, and no optional features. A request to transcribe or analyze a public media URL with this Skill authorizes an ordinary basic submission; briefly state that it uses independent API Quota, not website credits or unlimited website plans. Honor requested features and disclose their cost implications. Clarify an ambiguous upgrade or extra paid feature before enabling it. Do not enable chapters or translation merely because the user wants a summary or learning notes from the transcript.

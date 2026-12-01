@@ -1,5 +1,9 @@
 # Release Notes
 
+## ClawHub bundle 0.5.0 (unreleased)
+
+- OpenClaw can connect through native OAuth and reuse an existing Gateway API Key. Users can explicitly switch the same connection to OAuth. The bundle installs three Skills and leaves MCP registration to the active Gateway.
+
 ## Unreleased — v0.4.2
 
 - Prefer native OAuth for first-time connections and reuse existing API Key connections. Users can explicitly switch the active connection to OAuth. Verify access with authenticated tool discovery.

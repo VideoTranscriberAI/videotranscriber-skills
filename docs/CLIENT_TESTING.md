@@ -18,6 +18,7 @@
 | 客户端 | 适配参数 | 验收重点 |
 | --- | --- | --- |
 | Codex | `codex` | 用户 `config.toml`、自动工具发现与刷新兜底 |
+| OpenClaw | Gateway 原生 MCP | 个人及多人 OAuth、0.4.2 已有 Key 复用。见 [ClawHub 验收步骤](CLAWHUB.md)。 |
 | Claude Code | `claude-code` | 用户 `.claude.json`、插件/项目连接覆盖、`/mcp` 重连 |
 | WorkBuddy | `workbuddy` | 用户 `.workbuddy/mcp.json`、Skill ZIP 上传、`streamableHttp` |
 | Cursor | `cursor` | 用户 `.cursor/mcp.json`、当前 Agent 的 MCP 工具可见性 |
