@@ -43,6 +43,16 @@ npx skills add VideoTranscriberAI/videotranscriber-skills
 /plugin install videotranscriber-skills@video-transcriber-ai
 ```
 
+### OpenClaw / ClawHub
+
+从 ClawHub 安装 [Video Transcriber AI Skills](https://clawhub.ai/plugins/videotranscriber-skills)：
+
+```bash
+openclaw plugins install clawhub:videotranscriber-skills@latest
+```
+
+使用 0.5.0 及以上版本时，发送 **“帮我连接 Video Transcriber AI”**。已有可用连接会直接复用，首次连接可由支持原生 OAuth 的 OpenClaw 引导浏览器授权。0.4.2 使用 API Key 接入。[OpenClaw 接入指南](skills/setup-videotranscriber/references/openclaw.md) · [打包与发布](docs/CLAWHUB.md)
+
 ### WorkBuddy 和其他本地客户端
 
 WorkBuddy 通过 **技能 → 添加技能 → 上传技能** 导入三个独立 Skill ZIP。单独提供的 Token 连接器使用私密 API Key 表单。[WorkBuddy 安装与打包](docs/WORKBUDDY.md)

@@ -9,6 +9,8 @@ Use this workflow for “帮我连接 Video Transcriber AI”, connection checks
 
 ## Choose one connection
 
+In OpenClaw, follow the [Gateway connection guide](references/openclaw.md) for both authentication methods. Keep credentials and tool calls in the active Gateway and profile. The desktop Key helpers cannot configure or call an OpenClaw connection.
+
 1. Identify the active client and profile. Inspect its current MCP server status, including user and plugin entries and aliases for `https://videotranscriber.ai/mcp`. Use a redacted status view. Never print complete configs, credentials or environment values. If multiple accounts, profiles or entries match, resolve which one the user intends before changing settings.
 2. On a normal connect request, verify and reuse the existing connection, including API Key connections. If a saved entry needs attention, recover that entry through its current authentication method. Only switch a working Key connection when the user asks to upgrade to OAuth.
 3. For a first connection, use the active client's [native OAuth route](references/clients.md) when it supports remote Streamable HTTP and MCP OAuth. Register the endpoint once without an Authorization header, then start the client's sign-in action if needed. The user signs in to Video Transcriber AI and grants access in the browser. The client handles the callback, token storage and refresh. Never collect a password, authorization code, callback URL or token, or ask an OAuth user for an API Key.

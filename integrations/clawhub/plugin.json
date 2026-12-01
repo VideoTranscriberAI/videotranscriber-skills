@@ -1,0 +1,16 @@
+{
+  "version": "0.5.0",
+  "interface": {
+    "displayName": "Video Transcriber AI Skills",
+    "shortDescription": "Transcribe public media and analyze transcripts.",
+    "longDescription": "Connect to Video Transcriber AI using OpenClaw’s native OAuth or an existing API Key. Transcribe public media using your account’s API Quota, or analyze supplied subtitles without signing in.",
+    "capabilities": ["Read", "Write"],
+    "defaultPrompt": [
+      "Help me connect Video Transcriber AI and check the connection without creating a transcription.",
+      "Transcribe this public media URL and return the transcript and subtitles.",
+      "Summarize this transcript and extract action items."
+    ],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  }
+}
