@@ -14,7 +14,7 @@ Transform transcript content into the exact structured outputs the user requests
    - Read attached TXT, Markdown, SRT, VTT, or JSON transcript files when the host provides them.
    - Read a local file path only when the host grants filesystem access.
    - For a public media URL without a transcript, use `transcribe-media` when available to obtain the text, then continue the original analysis request. Briefly explain that this uses independent API Quota. If the MCP connection is missing, use `setup-videotranscriber` when available to guide connection first and retain the original request. Do not ask the user to manually copy a transcript between Skills.
-   - If transcription/setup capability is absent, explain the missing capability and offer the [connection guide](https://videotranscriber.ai/code-docs#mcp-overview) or supplied transcript input. Do not invent video content or claim transcription happened.
+   - If transcription/setup capability is absent, explain the missing capability and offer the [client connection guide](https://github.com/VideoTranscriberAI/videotranscriber-skills/blob/main/skills/setup-videotranscriber/references/clients.md) or supplied transcript input. Do not invent video content or claim transcription happened.
    - Local/private media cannot be uploaded by these MCP tools. Ask for existing transcript text or a supported public media URL; do not publish the file to make one.
 2. For JSON input, read [references/json-input.md](references/json-input.md) and select one transcript candidate without merging alternatives.
 3. Validate the input. If it is empty, unreadable, or too incomplete for the requested output, state what is missing and ask for usable transcript content.
@@ -56,4 +56,4 @@ Treat natural-language combinations as equivalent to the names above. Do not add
 
 Accept transcript content through pasted text, accessible attachments, or accessible local file paths. Supported formats are TXT, Markdown, SRT, VTT, and recognizable transcript JSON.
 
-Use actual `transcribe-media` capability for public media before analysis. Keep transcription and its retries in that Skill. If the user already supplied a transcript or subtitles, analyze that content directly without requesting an API Key, creating a task, or switching to a demo. Only use source text retrieved or supplied in this conversation; failed or incomplete transcription is not permission to fabricate a summary.
+Use actual `transcribe-media` capability for public media before analysis. Keep transcription and its retries in that Skill. If the user already supplied a transcript or subtitles, analyze that content directly without sign-in or any MCP calls. Only use source text retrieved or supplied in this conversation; failed or incomplete transcription is not permission to fabricate a summary.

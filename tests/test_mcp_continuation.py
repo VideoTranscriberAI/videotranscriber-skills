@@ -321,6 +321,19 @@ class ContinuationTests(unittest.TestCase):
             self.run_tool('get_transcription', {'request_id': TASK}, Transport())
         self.assertEqual(caught.exception.code, 'key_missing')
 
+    def test_native_oauth_is_never_used_by_the_key_caller(self):
+        for extra in ('', 'oauth = {client_id = "public-client"}\n'
+                          'http_headers = {Authorization = "Bearer stale"}\n'):
+            with self.subTest(extra=extra):
+                original = '[mcp_servers.notes]\nurl = "https://videotranscriber.ai/mcp"\n' + extra
+                self.config.write_text(original)
+                transport = Transport()
+                with self.assertRaises(self.runner.helper.SetupError) as caught:
+                    self.run_tool('get_transcription', {'request_id': TASK}, transport)
+                self.assertEqual(caught.exception.code, 'client_managed_auth')
+                self.assertEqual(transport.calls, [])
+                self.assertEqual(self.config.read_text(), original)
+
     def test_creation_requires_explicit_retained_idempotency_key(self):
         transport = Transport()
         with self.assertRaises(self.runner.helper.SetupError) as caught:

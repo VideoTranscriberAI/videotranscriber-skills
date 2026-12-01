@@ -1,13 +1,13 @@
 # WorkBuddy 接入与打包
 
-本仓库提供三个标准 Skill 和一个使用 API Key 的 MCP 连接器适配层。服务端继续使用现有 API Key 与 API Quota，无需 OAuth。
+本仓库提供三个标准 Skill 和一个使用 API Key 的 MCP 连接器适配层。转写消耗用户 API 账户的 API Quota。
 
 ## 用户安装
 
 1. 获取由本仓库源码打包的 `setup-videotranscriber.zip`、`transcribe-media.zip`、`transcript-insights.zip`。打包命令见下文；这里不声明存在已发布的下载附件。
 2. 在 WorkBuddy 的 **技能 → 添加技能 → 上传技能** 中逐个导入。Skill 包与连接器提交包用途不同，不能把连接器 ZIP 当成单个 Skill 上传。
-3. 在对话中说“帮我连接 Video Transcriber”。接入 Skill 启动共享的本地配置助手（`--client workbuddy`），打开隐藏输入框；用户粘贴一次 Key，助手完成握手验证后保存 `~/.workbuddy/mcp.json`。无法执行本地脚本时，按引导在客户端原生自定义 MCP 表单中填写服务 URL 与 Bearer Key。
-4. 保存后先检查三个工具是否自动可用；未加载时通过配套 `call_mcp.py` 使用已保存的 Key 继续任务，无需先刷新或重启。已有媒体请求时直接续接。连接检查不提交转写任务。
+3. 说“帮我连接 Video Transcriber AI”。先复用当前客户端可用的连接。如果当前入口支持该服务的原生 OAuth，首次连接在浏览器中登录并同意授权。随后在同一连接刷新工具列表。
+4. 如果该入口缺少原生 OAuth，或用户指定使用 Key，使用连接器私密表单或本地配置助手（`--client workbuddy`）。配套 `call_mcp.py` 只适用于助手可读取已保存 Key 的连接。连接检查只执行认证后的工具发现。
 
 若已经安装通过平台审核的 Token 连接器，在连接器的密码输入框粘贴 API Key 即可，由表单注入请求头。不要假设当前市场中已经存在该条目。当前仓库包含适配配置和打包测试，目标 WorkBuddy 版本的安装、凭证保存和工具发现仍需实机验收。
 

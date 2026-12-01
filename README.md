@@ -9,56 +9,54 @@ Official Skills from [Video Transcriber AI](https://videotranscriber.ai/) — co
 
 ## Start here
 
-1. Install using the instructions for your client below.
-2. Say **“Help me connect Video Transcriber.”** The setup Skill guides credential entry and checks the connection.
-3. Send a public media link and say what you want: a transcript, subtitles, summary, or learning notes.
+1. Install the Skills for your client using the instructions below.
+2. Say **“Help me connect Video Transcriber AI.”** The Skill checks for a working connection, including an existing API Key. On first use, clients that support remote MCP OAuth open a browser for you to sign in to Video Transcriber AI and grant access. The client manages your tokens.
+3. Once connected, send a public media link and ask for a transcript, subtitles or notes.
 
-**Transcription uses independent API Quota. Website credits and unlimited website plans do not cover API calls.** Create a Key in the API console after signing in to [Video Transcriber AI](https://videotranscriber.ai/). Paste it once into the hidden local input or client credential settings, never in chat. Existing transcript/subtitle analysis does not require an API Key or consume Video Transcriber API Quota; the host's own model usage follows its pricing.
+**Transcription uses your Video Transcriber AI account's API Quota.** Website credits and unlimited website plans do not cover API calls. You can paste a transcript or attach subtitles for analysis without signing in or using API Quota. Your host's own model pricing still applies.
 
 ## Install for your client
 
-### ChatGPT Desktop with Codex / Codex CLI
-
-Run in a local terminal:
+### Codex desktop and CLI
 
 ```bash
 codex plugin marketplace add VideoTranscriberAI/videotranscriber-skills
 codex plugin add videotranscriber-skills@video-transcriber-ai
 ```
 
-In the desktop app you can install from **Plugins Directory → Video Transcriber AI → Video Transcriber AI Skills** after adding the marketplace. Open a new conversation and ask to connect.
-
-The setup Skill launches a local helper. Paste the Key once into its hidden input; it validates and saves the connection, then checks the current tools and resumes your request. If native MCP tools have not loaded, the packaged MCP caller continues the task in the same conversation using the saved Key. Temporary verification failures are retried in the same process without another paste; installed curl is preferred for HTTP requests. The Key is saved as plaintext in your local user config with restricted file permissions and remains available after restart. The helper requires Python 3.11+; if a local window cannot open, it provides a hidden-input command for your own terminal. See [local setup](skills/setup-videotranscriber/references/local-setup.md). Plugin installation does not supply a Key. These instructions target the local Codex/plugin route; other ChatGPT surfaces have their own connection requirements.
+After adding the marketplace, desktop users can also select **Video Transcriber AI Skills** in the plugins directory. Open a new conversation and ask to connect. Follow the native OAuth prompt if sign-in is needed. [Codex connection steps](skills/setup-videotranscriber/references/clients.md#codex)
 
 ### Claude Code
 
-Run inside Claude Code:
+For first-time OAuth, install the standalone Skills. With the Skills CLI, run the following in your terminal and select **Claude Code** and all three Skills:
+
+```bash
+npx skills add VideoTranscriberAI/videotranscriber-skills
+```
+
+Ask to connect, then use Claude Code’s `/mcp` panel for authorization. The [manual standalone installation](docs/INSTALLATION.md#claude-code--standalone-skills) is also available.
+
+If you already use the Claude marketplace plugin's private API Key form, continue using that connection. To install this **API Key variant**, run in Claude Code:
 
 ```text
 /plugin marketplace add VideoTranscriberAI/videotranscriber-skills
 /plugin install videotranscriber-skills@video-transcriber-ai
 ```
 
-Enable the plugin and ask to connect Video Transcriber. Use the native **Video Transcriber API Key** field if your client presents it; otherwise the setup Skill launches the same [local helper](skills/setup-videotranscriber/references/local-setup.md), writes the Claude Code user configuration, and continues through native tools or the packaged MCP caller without requiring a client restart. Existing-text analysis requires no Key. Environment-based options remain in the [client-specific guide](skills/setup-videotranscriber/references/clients.md).
+### WorkBuddy and other local clients
 
-### WorkBuddy
+WorkBuddy imports the three per-Skill ZIPs through **Skills → Add Skill → Upload Skill**. Its separate Token connector uses a private API Key form. [WorkBuddy packages](docs/WORKBUDDY.md)
 
-Use the **Skills → Add Skill → Upload Skill** route for the per-skill ZIP packages. Then ask to connect; the setup Skill opens the local private input and saves the WorkBuddy user MCP configuration. See [WorkBuddy installation and packaging](docs/WORKBUDDY.md).
+For Cursor, Windsurf, Gemini CLI, GitHub Copilot CLI, VS Code, Cline and Roo Code, use the Skill installer supported by your host. The setup Skill guides the active client's native authorization when available. For clients without native OAuth or when you choose a Key, use a private client form or the [local Key helper](skills/setup-videotranscriber/references/local-setup.md). [Client-specific routes](skills/setup-videotranscriber/references/clients.md)
 
-The repository also includes a Token connector adapter with a local Key form. Marketplace distribution requires WorkBuddy review; this repository does not imply an existing market listing. Target-client behavior still needs installation testing.
+### ChatGPT web
 
-### Cursor, Windsurf, Gemini CLI, Copilot, VS Code, Cline, and Roo Code
-
-Install the three standard Skills using your client's supported Skill installer, or ask the Agent to install this repository. For clients supported by the Skills CLI, see [advanced installation](docs/INSTALLATION.md). Then describe the video task normally or say “Help me connect Video Transcriber.”
-
-The setup Skill uses one local configuration helper with a client-specific adapter. Paste the Key once into the private local window; the helper verifies it and saves only that client's user configuration. For a custom editor profile, the Agent first locates its active user MCP configuration. The client must allow local script execution; a native credential form or hidden terminal input is the fallback.
-
-Configuration formats have automated test coverage. Actual Skill discovery, credential UI, and connection reload behavior need acceptance in each installed client. See [supported clients and paths](skills/setup-videotranscriber/references/local-setup.md) and the [client acceptance checklist](docs/CLIENT_TESTING.md).
+In a workspace that allows custom MCP connections, add the public server URL `https://videotranscriber.ai/mcp` in ChatGPT's custom MCP server/app settings, select OAuth and complete the tool scan. This uses the web workspace's connection controls. GitHub Skill installation uses the local client routes above. [OpenAI setup and permissions](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
 
 ## Just ask naturally
 
 ```text
-Help me connect Video Transcriber and check the connection.
+Help me connect Video Transcriber AI and check the connection.
 ```
 
 ```text
@@ -77,7 +75,7 @@ Summarize the attached subtitles and extract action items.
 
 You do not need to memorize Skill names or invoke the transcription and analysis Skills separately. Pending tasks are resumed with their original ID rather than recreated.
 
-## Try without an API Key
+## Try without signing in
 
 Paste the following fictional subtitles and ask “Summarize these subtitles”:
 
@@ -97,7 +95,7 @@ This exercises transcript analysis without calling the transcription service. An
 
 | Skill | What it does |
 | --- | --- |
-| `setup-videotranscriber` | Guides connection, credential entry, non-billable discovery checks, and recovery. |
+| `setup-videotranscriber` | Connects or upgrades the active client, verifies access without a paid call, and guides recovery. |
 | `transcribe-media` | Transcribes public media, retrieves SRT/VTT, resumes tasks, and hands the text to analysis. |
 | `transcript-insights` | Produces requested summaries, insights, actions, open questions, translations, chapters, decisions, learning notes, and mind maps. |
 
@@ -112,9 +110,9 @@ If no analysis output is specified, transcript-insights returns Executive Summar
 
 ## Connection help
 
-The service endpoint is `https://videotranscriber.ai/mcp`, authenticated with a Bearer API Key. Read the [official MCP overview](https://videotranscriber.ai/code-docs#mcp-overview) or [client-specific connection steps](skills/setup-videotranscriber/references/clients.md).
+The service uses remote Streamable HTTP at `https://videotranscriber.ai/mcp`. To upgrade, ask **“Switch my existing Video Transcriber AI API Key connection to OAuth.”** The Skill guides a switch in the active client and keeps the Key valid. If authorization fails or is cancelled, you choose whether to retry or use the Key.
 
-Installing Skills and authenticating the connection are separate operations; setup guides both. A saved setting alone is not proof of a working connection. Connection checks do not create transcription tasks or verify sufficient quota.
+A saved setting is reported as configured. Verification requires authenticated tool discovery (`tools/list`). It consumes no API Quota and does not establish your balance. [Connection and recovery steps](skills/setup-videotranscriber/references/clients.md)
 
 For terminal/manual Skill installation and explicit Skill invocation, see [advanced installation](docs/INSTALLATION.md). Architecture and contribution details: [architecture](docs/ARCHITECTURE.md), [contributing](CONTRIBUTING.md), [roadmap](ROADMAP.md), [release notes](RELEASE_NOTES.md).
 

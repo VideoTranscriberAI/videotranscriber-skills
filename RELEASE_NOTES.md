@@ -2,7 +2,8 @@
 
 ## Unreleased — v0.4.2
 
-- Continue authorized transcription through a packaged official MCP caller when the host has not loaded native tools. Reuse saved credentials, task IDs, and exact creation arguments; no mandatory client restart or ad hoc HTTP script.
+- Prefer native OAuth for first-time connections and reuse existing API Key connections. Users can explicitly switch the active connection to OAuth. Verify access with authenticated tool discovery.
+- Continue authorized API Key transcription through a packaged official MCP caller when the host has not loaded native tools. Reuse saved credentials, task IDs, and exact creation arguments; no mandatory client restart or ad hoc HTTP script.
 - Prefer installed curl with credentials piped through stdin, verified TLS and no redirects. Collect Python short reads and reject incomplete responses. Retain one credential input across bounded verification retries.
 - Preserve long results in a new private JSON file, redact credentials and omit download links by default, and report tool/API errors separately from transport failures.
 

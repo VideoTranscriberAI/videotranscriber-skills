@@ -9,56 +9,54 @@
 
 ## 第一次使用
 
-1. 按下面对应客户端的说明安装。
-2. 直接说：**“帮我连接 Video Transcriber。”** 接入 Skill 会引导填写凭证并检查连接。
-3. 发一个公开音视频链接，说明需要全文、字幕、摘要还是学习笔记。
+1. 按下方对应客户端的说明安装 Skills。
+2. 说 **“帮我连接 Video Transcriber AI”**。接入 Skill 会先检查已有连接。可用的 API Key 连接会直接复用。首次连接时，支持远程 MCP 和原生 OAuth 的客户端会引导你在浏览器中登录 Video Transcriber AI 并同意授权，令牌由客户端管理。
+3. 连接验证通过后，发一个公开音视频链接，说明需要全文、字幕还是学习笔记。
 
-**转写使用独立的 API 额度，网站积分和无限会员权益不能抵扣。** 登录 [Video Transcriber AI](https://videotranscriber.ai/) 后，在 API 控制台创建 Key。在本地隐藏输入框或客户端凭证设置里粘贴一次，不要发到聊天中。已有文字、字幕的分析无需 API Key，也不消耗 Video Transcriber API 额度；宿主模型费用遵循客户端规则。
+**转写消耗授权用户 API 账户的 API Quota。** 网站积分和无限会员权益不能抵扣。直接提供文字或字幕可以免登录分析，不消耗 API Quota，宿主模型费用按客户端规则计算。
 
 ## 选择你使用的客户端
 
-### ChatGPT Desktop with Codex / Codex CLI
-
-在本机终端执行：
+### Codex 桌面端和 CLI
 
 ```bash
 codex plugin marketplace add VideoTranscriberAI/videotranscriber-skills
 codex plugin add videotranscriber-skills@video-transcriber-ai
 ```
 
-添加 Marketplace 后，也可在桌面端 **Plugins Directory → Video Transcriber AI → Video Transcriber AI Skills** 中安装。打开新对话，告诉 AI“帮我连接 Video Transcriber”。
-
-接入 Skill 会启动本地配置助手。你在隐藏输入框粘贴一次 Key，助手校验后保存连接配置，先检查当前工具是否可用；原生工具尚未加载时，通过配套 MCP 调用脚本继续原任务，无需先重启。临时验证失败在同一进程内有限重试，复用已输入的 Key；HTTP 请求优先使用系统可用的 curl。Key 以明文保存在本机用户配置中，并限制文件权限；重启后无需再次填写。助手需要 Python 3.11+；无法打开本地窗口时会提供用户终端中的隐藏输入方式，详见[本地配置说明](skills/setup-videotranscriber/references/local-setup.md)。安装插件不会自动提供 Key。这里针对本地 Codex／插件接入路径；其他 ChatGPT 入口按其自身连接要求接入。
+添加 Marketplace 后，桌面端也可以在插件目录中选择 **Video Transcriber AI Skills**。打开新对话并要求连接，需要登录时按客户端原生提示授权。[Codex 连接步骤](skills/setup-videotranscriber/references/clients.md#codex)
 
 ### Claude Code
 
-在 Claude Code 对话中执行：
+首次使用 OAuth，安装独立 Skills。使用 Skills CLI 时，在终端运行以下命令，选择 **Claude Code** 和本仓库的三个 Skill。
+
+```bash
+npx skills add VideoTranscriberAI/videotranscriber-skills
+```
+
+安装后说“帮我连接 Video Transcriber AI”，在 Claude Code 的 `/mcp` 面板中完成授权。也可以[手动安装独立 Skills](docs/INSTALLATION.md#claude-code--standalone-skills)。
+
+已经在 Claude 插件私密表单里保存 API Key 的用户可以直接沿用。要安装这个 **API Key 版本**，在 Claude Code 内执行以下命令。
 
 ```text
 /plugin marketplace add VideoTranscriberAI/videotranscriber-skills
 /plugin install videotranscriber-skills@video-transcriber-ai
 ```
 
-启用插件后，说“帮我连接 Video Transcriber”。有原生 **Video Transcriber API Key** 输入框时直接填写；没有时，接入 Skill 启动同一套[本地配置助手](skills/setup-videotranscriber/references/local-setup.md)，写入 Claude Code 用户配置后，通过原生工具或配套 MCP 调用脚本继续任务，无需先重启。只分析已有文字时无需填写 Key。环境变量等高级方式见[客户端配置说明](skills/setup-videotranscriber/references/clients.md)。
+### WorkBuddy 和其他本地客户端
 
-### WorkBuddy
+WorkBuddy 通过 **技能 → 添加技能 → 上传技能** 导入三个独立 Skill ZIP。单独提供的 Token 连接器使用私密 API Key 表单。[WorkBuddy 安装与打包](docs/WORKBUDDY.md)
 
-通过 **技能 → 添加技能 → 上传技能** 导入各 Skill 的 ZIP 包，然后说“帮我连接 Video Transcriber”。接入 Skill 会打开本地隐藏输入框，验证 Key 后保存 WorkBuddy 用户级 MCP 配置。详见 [WorkBuddy 安装与打包说明](docs/WORKBUDDY.md)。
+Cursor、Windsurf、Gemini CLI、GitHub Copilot CLI、VS Code、Cline 和 Roo Code 使用当前客户端支持的 Skill 安装入口。接入 Skill 会按客户端实际支持的能力引导原生授权。如果客户端缺少原生 OAuth，或你选择使用 API Key，可通过客户端私密表单或[本地 Key 配置助手](skills/setup-videotranscriber/references/local-setup.md)输入。[各客户端接入指南](skills/setup-videotranscriber/references/clients.md)
 
-仓库也提供带本地 Key 表单的 Token 连接器配置。进入连接器市场需要经过 WorkBuddy 审核；本仓库不代表连接器已上架。目标客户端的安装体验仍需实机验证。
+### ChatGPT 网页
 
-### Cursor、Windsurf、Gemini CLI、Copilot、VS Code、Cline、Roo Code
-
-按客户端支持的 Skill 安装方式安装本仓库的三个标准 Skill，也可以让 Agent 安装此仓库。支持 Skills CLI 的客户端可参考[高级安装说明](docs/INSTALLATION.md)。安装后直接描述视频任务，或说“帮我连接 Video Transcriber”。
-
-接入 Skill 会按当前客户端启动同一套本地配置助手。你在隐藏输入框粘贴一次 Key，助手验证后保存该客户端的用户配置。遇到编辑器自定义 Profile，Agent 会先定位实际使用的用户 MCP 配置。客户端需要允许执行本地脚本；无法打开窗口时，使用原生凭证表单或用户终端隐藏输入。
-
-各配置格式已覆盖自动化测试；Skill 识别、实际弹窗和连接刷新需要逐个客户端验收。查看[支持的客户端与配置位置](skills/setup-videotranscriber/references/local-setup.md)及[统一测试清单](docs/CLIENT_TESTING.md)。
+如果账号和工作区允许创建自定义 MCP 连接，在网页的自定义 MCP 服务或应用设置中填写 `https://videotranscriber.ai/mcp`，选择 OAuth，完成授权和工具扫描。网页使用工作区自己的连接设置。本地客户端安装 GitHub Skills 的方式见上文。[OpenAI 接入说明和权限要求](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
 
 ## 直接用自然语言
 
 ```text
-帮我连接 Video Transcriber，并检查连接状态。
+帮我连接 Video Transcriber AI，并检查连接状态。
 ```
 
 ```text
@@ -77,7 +75,7 @@ codex plugin add videotranscriber-skills@video-transcriber-ai
 
 无需记住 Skill 名称，也无需手动在转写、分析两个 Skill 之间传递文本。继续查询时会使用原任务，不重新创建。
 
-## 没有 API Key 也能先体验
+## 免登录体验字幕分析
 
 粘贴下面这段虚构字幕，告诉 AI“总结这份字幕”：
 
@@ -97,7 +95,7 @@ codex plugin add videotranscriber-skills@video-transcriber-ai
 
 | Skill | 用途 |
 | --- | --- |
-| `setup-videotranscriber` | 引导连接、填写凭证、检查工具发现和恢复连接；自检不创建收费任务。 |
+| `setup-videotranscriber` | 引导当前客户端连接或升级，在不扣配额的情况下验证工具列表，并协助恢复连接。 |
 | `transcribe-media` | 转写公开链接、获取 SRT/VTT、继续查询任务，并把文本交给分析。 |
 | `transcript-insights` | 根据要求生成摘要、洞察、待办、开放问题、翻译、章节、决策、学习笔记和思维导图。 |
 
@@ -112,9 +110,9 @@ codex plugin add videotranscriber-skills@video-transcriber-ai
 
 ## 连接帮助
 
-服务地址为 `https://videotranscriber.ai/mcp`，使用 Bearer API Key 鉴权。查看[官方 MCP 接入说明](https://videotranscriber.ai/code-docs#mcp-overview)或[各客户端的连接步骤](skills/setup-videotranscriber/references/clients.md)。
+服务地址为 `https://videotranscriber.ai/mcp`，使用远程 Streamable HTTP。想升级时，说 **“把我现有的 Video Transcriber AI API Key 连接改成 OAuth”**。接入 Skill 会引导你在当前客户端切换，原 API Key 继续有效。如果取消或授权失败，由你选择重试或恢复 Key。
 
-安装 Skill 与验证连接是两个步骤，接入 Skill 会引导完成。只保存配置不代表连接已验证；自检不会创建转写任务，也不代表账户额度足够。
+保存设置后，连接状态为“已配置”。认证后成功取得工具列表（`tools/list`）才算“已验证”。自检不消耗 API Quota，也不校验余额。[连接与恢复指南](skills/setup-videotranscriber/references/clients.md)
 
 终端安装、手动复制和显式调用方式见[高级安装说明](docs/INSTALLATION.md)。开发资料：[架构](docs/ARCHITECTURE.md)、[贡献指南](CONTRIBUTING.md)、[路线图](ROADMAP.md)、[更新记录](RELEASE_NOTES.md)。
 

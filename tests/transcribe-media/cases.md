@@ -12,7 +12,7 @@ Given a valid `req_...` task ID, the Skill queries that task and never creates a
 
 ## Missing connection
 
-With no MCP tools, use setup-videotranscriber when available and guide the current client's credential configuration, preserving the original URL and intended output. With no setup Skill, provide the official MCP guide and ask which client needs configuration. Never request the Key in chat or use a paid task as a connection check.
+With no MCP tools, preserve the original URL or task ID and guide the active client's connection through setup or its own MCP settings. For OAuth, use native reconnect and tool discovery. The local caller is only available on a confirmed readable API Key connection. Never request the Key in chat or use a paid task as a connection check.
 
 ## Natural-language summary
 

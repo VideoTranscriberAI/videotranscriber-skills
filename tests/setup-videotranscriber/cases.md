@@ -1,16 +1,22 @@
 # Connection behavior cases
 
-## New user, no MCP tools
+## First native OAuth connection
 
-“帮我连接 Video Transcriber” leads to the current client's connection steps. Only ask the client name if it cannot be discovered. Explain the separate API balance, provide the official site and API console navigation, and direct credential entry into local client settings. Do not stop at “configure MCP”, request a Key in chat, or submit a test transcription.
+In an empty supported client, “帮我连接 Video Transcriber AI” registers one Streamable HTTP URL with no Authorization header. Login, consent, callback and refresh belong to that client. No Key input or Python caller runs. Report configured/pending until fresh authenticated `tools/list` returns the transcription tools. No `tools/call` is needed.
 
-For each supported local client, launch the installed `scripts/configure_client.py` with the matching client argument. Resolve an ambiguous editor/user profile before prompting. Explain that the user pastes once in the hidden local input and that the Key is saved in the client user config as restricted plaintext. Do not ask a beginner to choose environment-variable syntax or reply only with a documentation link. `VS_API_KEY` remains an explicit advanced choice.
+## Explicit upgrade and recovery
+
+Start with a working Key, including a server alias and a plugin-managed variant. A normal connection request reuses it. Ask explicitly to upgrade: retain the original private Key source, use one active entry and the same account, then verify OAuth discovery. Cancel the browser flow, reject the callback, or fail discovery in separate trials. Name the last confirmed stage, preserve the original task ID and offer retry or restore. Restore via the original private source only when chosen and verify it. No second connection, automatic Key prompt or submission.
+
+## API Key selection
+
+When native OAuth is unavailable or the user selects an API Key, use the current client's private input or native Key form. Resolve ambiguous profiles before prompting. Keep the Key out of tool arguments and conversation.
 
 ## Existing connection
 
 A healthy connection is reused. A saved entry or cached tool name with no fresh authenticated discovery is reported as configured but unverified. Preserve unrelated settings and the user's chosen account.
 
-When the helper returns `credential_verified`, discover the current host tools first. If the three tools are now available, continue the original media request. Otherwise use a real host reload capability if available, then the packaged same-session caller when native tools are still missing. Preserve the URL/task ID and saved Key. No restart or second input is required for this path. Setup alone never authorizes a paid call. Do not operate Codex's own window through Computer Use or write an ad hoc network client.
+On the API Key route, when the helper returns `credential_verified`, discover the current host tools first. If the three tools are now available, continue the original media request. Otherwise use a real host reload capability if available, then the packaged same-session caller when native tools are still missing. Preserve the URL/task ID and saved Key. No restart or second input is required for this path. Setup alone never authorizes a paid call. Do not operate Codex's own window through Computer Use or write an ad hoc network client.
 
 ## Missing client capabilities
 
@@ -24,11 +30,11 @@ Cancel exits without a new config. Rejected credentials and service/network fail
 
 ## Revoked Key and insufficient quota
 
-Guide Key replacement in the client credential dialog for 401/revoked credentials. For insufficient quota, explain API Quota and the API console; never buy quota, change model/options, or repeatedly create tasks. Connection success does not prove sufficient balance.
+Guide Key replacement in the client credential dialog for a recognized invalid or revoked Key. For insufficient quota, explain API Quota and the API console; never buy quota, change model/options, or repeatedly create tasks. Connection success does not prove sufficient balance.
 
 ## Transcript-only user
 
-Pasted SRT or the first-run text demo is analyzed without requiring an API Key. Skipping optional connection setup must not block text analysis.
+Pasted SRT or the first-run text demo is analyzed without login, credential prompts or MCP calls. Skipping optional connection setup must not block text analysis.
 
 ## Resume original intent
 

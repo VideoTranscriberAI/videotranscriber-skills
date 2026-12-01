@@ -1,6 +1,6 @@
 # MCP tool contract
 
-Use the connected schema for exact validation. All three tools use the connection's Bearer API Key; cookies, API signatures, and credentials in tool arguments are unnecessary.
+Use the connected schema for exact validation. All three tools use the selected connection's authentication. The client supplies OAuth credentials or the configured API Key. Tool arguments contain only transcription parameters.
 
 ## create_transcription
 
@@ -35,7 +35,7 @@ Results include `transcript.text`, timestamped `transcript.segments`, optional `
 
 | Error / response | Action |
 | --- | --- |
-| `invalid_api_key`, authentication HTTP 401/403 | Stop; ask the user to check the configured credential/account. Never request that a secret be pasted into chat. |
+| Authentication or access denied | Use the client's reauthorization action for OAuth. For a Key, use the private replacement flow only on a recognized invalid/revoked Key error. Report other 401/403 responses as access failures and keep the task ID. |
 | Validation error, possibly text only | Explain the invalid field. Never send unresolved placeholders such as `{{test_audio_url}}`. |
 | `idempotency_conflict` / 409 | The same key was used with different arguments. Preserve the original task; do not retry with a fresh key automatically. |
 | `request_not_found` / 404 | Check task ID and selected environment/account. Do not claim the task never existed or disclose another account's data. |
