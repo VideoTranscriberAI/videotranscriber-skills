@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Call one official MCP transcription tool using the active client's saved Key."""
+"""Call one Video Transcriber AI tool with a saved API Key. Native OAuth runs in the host."""
 import argparse
 import importlib.util
 import json
@@ -73,8 +73,6 @@ def run_tool(client, path, tool, arguments, opener=None, transport='auto',
     if path.is_symlink():
         raise helper.SetupError('config_symlink')
     _, entry = helper.parse_config(client, path.read_text() if path.exists() else '')
-    if entry and helper.endpoint(entry) != helper.ENDPOINT:
-        raise helper.SetupError('config_conflict')
     key = helper.saved_key(client, entry)
     if not key:
         raise helper.SetupError('key_missing')

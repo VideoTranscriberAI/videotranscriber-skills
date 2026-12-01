@@ -1,6 +1,6 @@
 interface:
   display_name: "Transcribe Media"
-  short_description: "Transcribe public media with Video Transcriber MCP"
+  short_description: "Transcribe public media with Video Transcriber AI MCP"
   default_prompt: "Use $transcribe-media to transcribe this public media URL and return the transcript and subtitle links."
 dependencies:
   tools:

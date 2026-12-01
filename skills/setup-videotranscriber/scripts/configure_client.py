@@ -68,11 +68,12 @@ ERRORS = {
     'config_invalid': 'The client configuration could not be parsed; it was not replaced.',
     'config_format': 'This configuration layout needs manual review; it was not replaced.',
     'config_conflict': 'This server name points to another endpoint. Select the intended connection first.',
-    'ambiguous_connection': 'Multiple Video Transcriber connections exist. Select the intended connection first.',
+    'ambiguous_connection': 'Multiple Video Transcriber AI connections exist. Select the intended connection first.',
     'config_changed': 'The client edited its configuration during setup; retry without changing it.',
     'config_symlink': 'The configuration is a symbolic link; choose its intended user config explicitly.',
     'input_unavailable': 'No private input window is available. Run --input terminal in your own terminal.',
-    'key_missing': 'No saved credential was found. Run setup to enter the Key locally.',
+    'key_missing': 'No saved API Key is available to this caller. Check the active client connection.',
+    'client_managed_auth': 'Verify or reconnect this entry in the active MCP client. Its authentication is managed outside the API Key helper.',
     'custom_config': 'A custom Claude configuration directory is in use; supply its user config with --config.',
     'config_selection_required': 'Locate the active user MCP configuration in this client, then supply its path with --config.',
     'unsupported_client': 'This client is not supported by this helper. Use its native MCP credential settings.',
@@ -262,7 +263,7 @@ def read_key(source='auto', language='en'):
         try:
             with warnings.catch_warnings():
                 warnings.simplefilter('error', getpass.GetPassWarning)
-                return clean_key(getpass.getpass(('Video Transcriber API Key（输入隐藏）: ' if zh else 'Video Transcriber API Key (hidden): ')))
+                return clean_key(getpass.getpass(('Video Transcriber AI API Key（输入隐藏）: ' if zh else 'Video Transcriber AI API Key (hidden): ')))
         except (getpass.GetPassWarning, EOFError):
             raise SetupError('input_unavailable') from None
     if sys.platform == 'darwin':
@@ -270,7 +271,7 @@ def read_key(source='auto', language='en'):
         message = json.dumps(notice, ensure_ascii=False)
         cancel = json.dumps('取消' if zh else 'Cancel', ensure_ascii=False)
         connect = json.dumps('连接' if zh else 'Connect', ensure_ascii=False)
-        script = ('set answer to display dialog ' + message + ' with title "Video Transcriber" '
+        script = ('set answer to display dialog ' + message + ' with title "Video Transcriber AI" '
                   'default answer "" with hidden answer buttons {' + cancel + ', ' + connect + '} '
                   'default button ' + connect + ' cancel button ' + cancel + ' giving up after 300\n'
                   'if gave up of answer then error number -128\nreturn text returned of answer')
@@ -279,7 +280,7 @@ def read_key(source='auto', language='en'):
         script = r'''
 Add-Type -AssemblyName System.Windows.Forms
 $form = New-Object Windows.Forms.Form
-$form.Text = 'Video Transcriber'; $form.Width = 520; $form.Height = 230
+$form.Text = 'Video Transcriber AI'; $form.Width = 520; $form.Height = 230
 $form.StartPosition = 'CenterScreen'; $form.TopMost = $true
 $label = New-Object Windows.Forms.Label
 $label.Text = '__NOTICE__'; $label.SetBounds(20,15,460,65)
@@ -297,7 +298,7 @@ if ($form.ShowDialog() -ne 'OK') {exit 2}
 '''.replace('__NOTICE__', notice.replace("'", "''")).replace('__CONNECT__', '连接' if zh else 'Connect').replace('__CANCEL__', '取消' if zh else 'Cancel')
         command = ['powershell.exe', '-NoProfile', '-STA', '-Command', script]
     elif shutil.which('zenity') and (os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY')):
-        command = ['zenity', '--password', '--title=Video Transcriber', '--text=' + notice, '--timeout=300']
+        command = ['zenity', '--password', '--title=Video Transcriber AI', '--text=' + notice, '--timeout=300']
     else:
         raise SetupError('input_unavailable')
     try:
@@ -321,8 +322,14 @@ def client_profile(client):
     return CLIENTS[client]
 
 
+def canonical_url(value):
+    if re.fullmatch(r'(?i:https://videotranscriber\.ai)(?::443)?/mcp/?', value):
+        return ENDPOINT
+    return value
+
+
 def endpoint(entry):
-    values = [entry[field].rstrip('/') for field in URL_FIELDS
+    values = [canonical_url(entry[field]) for field in URL_FIELDS
               if isinstance(entry.get(field), str)]
     if len(set(values)) > 1:
         raise SetupError('config_conflict')
@@ -334,7 +341,7 @@ def connection_name(client, data):
     if not isinstance(servers, dict):
         raise SetupError('config_invalid')
     matches = [name for name, entry in servers.items() if isinstance(entry, dict)
-               and any(isinstance(entry.get(field), str) and entry[field].rstrip('/') == ENDPOINT
+               and any(isinstance(entry.get(field), str) and canonical_url(entry[field]) == ENDPOINT
                        for field in URL_FIELDS)]
     if len(matches) > 1:
         raise SetupError('ambiguous_connection')
@@ -384,8 +391,10 @@ def parse_config(client, raw):
         if not isinstance(servers.get(name, {}), dict):
             raise ValueError()
         entry = servers.get(name, {})
-        if entry and endpoint(entry) != ENDPOINT:
-            raise SetupError('config_conflict')
+        if name in servers:
+            if endpoint(entry) != ENDPOINT:
+                raise SetupError('config_conflict')
+            require_api_key_entry(client, entry)
         return data, entry
     except (ValueError, TypeError, AttributeError):
         raise SetupError('config_invalid') from None
@@ -501,13 +510,6 @@ def new_config(client, raw, key):
     entry.update({url_field: ENDPOINT, header_field: headers})
     if client == 'codex':
         entry.pop('bearer_token_env_var', None)
-        entry.pop('http_headers_helper', None)
-        for field in ('env_http_headers',):
-            values = entry.get(field, {})
-            if not isinstance(values, dict):
-                raise SetupError('config_invalid')
-            if values:
-                entry[field] = {name: value for name, value in values.items() if name.lower() != 'authorization'}
         entry['enabled'] = True
         result = codex_text(raw, entry, name)
         expected = dict(data)
@@ -515,9 +517,6 @@ def new_config(client, raw, key):
         if tomllib.loads(result) != expected:
             raise SetupError('config_format')
         return result
-    for field in ('headersHelper', 'http_headers_helper', 'auth', 'oauth', 'authProviderType',
-                  'command', 'args', 'env', 'envFile'):
-        entry.pop(field, None)
     if transport:
         entry['type'] = transport
     else:
@@ -569,16 +568,39 @@ def save_config(path, raw, content):
             os.unlink(temporary)
 
 
+def authorization_header(headers):
+    if not isinstance(headers, dict):
+        raise SetupError('config_invalid')
+    values = [value for name, value in headers.items() if name.lower() == 'authorization']
+    if len(values) > 1:
+        raise SetupError('client_managed_auth')
+    return values[0] if values else None
+
+
+def require_api_key_entry(client, entry):
+    """Both Key scripts must leave URL-only, delegated and mixed authentication to the host."""
+    if any(name.lower().startswith(('auth', 'oauth')) for name in entry) or any(
+        name in entry for name in ('headersHelper', 'http_headers_helper', 'command', 'scopes')
+    ):
+        raise SetupError('client_managed_auth')
+    header = authorization_header(entry.get('http_headers' if client == 'codex' else 'headers', {}))
+    if client == 'codex':
+        if authorization_header(entry.get('env_http_headers', {})) is not None:
+            raise SetupError('client_managed_auth')
+        if 'bearer_token_env_var' in entry:
+            env_var = entry['bearer_token_env_var']
+            if header is None and isinstance(env_var, str) and re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]*', env_var):
+                return
+            raise SetupError('client_managed_auth')
+    if not isinstance(header, str) or not re.fullmatch(r'Bearer [A-Za-z0-9._~+/=-]+', header, re.I):
+        raise SetupError('client_managed_auth')
+
+
 def saved_key(client, entry):
-    headers = entry.get('http_headers' if client == 'codex' else 'headers', {})
-    if isinstance(headers, dict):
-        for name, value in headers.items():
-            if name.lower() == 'authorization' and isinstance(value, str) and value.startswith('Bearer '):
-                if '${' not in value:
-                    return value[7:]
-    if client == 'codex' and isinstance(entry.get('bearer_token_env_var'), str):
+    if client == 'codex' and 'bearer_token_env_var' in entry:
         return os.environ.get(entry['bearer_token_env_var'])
-    return None
+    header = authorization_header(entry.get('http_headers' if client == 'codex' else 'headers', {}))
+    return header[7:] if header else None
 
 
 def prepare_config_write(path):

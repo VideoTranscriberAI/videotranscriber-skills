@@ -1,4 +1,6 @@
-# One-paste local setup
+# Local API Key setup
+
+Use this guide only for the selected API Key route. Native OAuth login, refresh and tool calls belong to the active host. A URL-only entry may already use OAuth. If the helper reports `client_managed_auth`, go to that same server in the client's MCP settings. A plugin form or credential reference can also be host-managed. Avoid both Python scripts for OAuth, including after a cancelled login or missing tools.
 
 The packaged `scripts/configure_client.py` supports local Codex, Claude Code, WorkBuddy, Cursor, Windsurf/Cascade, Gemini CLI, GitHub Copilot CLI, VS Code, Cline, and Roo Code. It requires Python 3.11+ and uses the standard library. Use an available host/bundled runtime; do not install system dependencies just to hide a missing-runtime error.
 
@@ -41,7 +43,7 @@ Before launch, resolve known host network and user-config write permission requi
 ## Storage and verification
 
 - Codex stores `mcp_servers.<name>.http_headers.Authorization`; JSON clients store `headers.Authorization` in their client-specific server map. Transport fields differ: Windsurf uses `serverUrl`, Gemini CLI uses `httpUrl`, VS Code uses `servers`, and Cline/Roo/WorkBuddy have explicit transport types. The helper handles these differences.
-- Existing healthy credentials and uniquely matching connection names are reused. A usable Codex environment reference can be migrated without another paste. `--replace` prompts for one new Key; `--check` checks the saved credential without prompting or writing.
+- Existing healthy credentials and uniquely matching connection names are reused. A supported Codex API Key environment reference can be migrated without another paste. `--replace` is for an existing Key or an empty setup. It cannot replace client-managed authentication. `--check` checks the saved credential without prompting or writing.
 - JSON/JSONC edits preserve unrelated text, comments, settings, and server entries. TOML edits preserve unrelated configuration. Unsupported or conflicting layouts stop before credential entry. Cancellation, invalid credentials, network failure, and concurrent edits preserve the original file. Permissions are POSIX `0600` or an explicit current-user Windows ACL. This is plaintext local storage, not an encrypted vault or a shared credential service across Agents.
 - Validation sends credentials only to `https://videotranscriber.ai/mcp`, with TLS verification and no redirects. It uses initialize → initialized notification → tools/list; no paid task is created. A successful check does not prove sufficient API Quota. Transport `auto` prefers an installed curl; otherwise it uses Python's standard HTTP client. No dependency is installed. Curl receives headers and request data through private stdin, with user curl configuration disabled; response data uses an automatically removed private temporary file. Python collects short reads and checks advertised response length. Advanced diagnostics may select `--transport curl` or `--transport urllib` without changing the credential.
 - `invalid_key` and `key_revoked` come from recognized API authentication errors. `account_disabled` requires an account-status remedy. `access_blocked` means an unrecognized 401/403, such as a gateway rejection: do not tell the user to create a new Key. Safe error output includes HTTP status and failed operation, never the server's raw body or a credential.
@@ -58,7 +60,7 @@ First re-discover `create_transcription`, `get_transcription`, and `get_transcri
 
 ## Same-session tool calls
 
-Use `scripts/call_mcp.py` from this installed Skill, with the active `--client` and the same `--config` if a custom profile was selected. It reads the saved Key locally, performs authenticated discovery, and calls only `create_transcription`, `get_transcription`, or `get_transcription_result`. It does not prompt for another Key or modify client configuration. This is a direct MCP client, not native host tool registration; explain that distinction only if needed. Do not invent a host reload tool or write a replacement network script.
+On the API Key route only, use `scripts/call_mcp.py` from this installed Skill, with the active `--client` and the same `--config` if a custom profile was selected. It reads the saved Key locally, performs authenticated discovery, and calls only `create_transcription`, `get_transcription`, or `get_transcription_result`. It does not prompt for another Key or modify client configuration. This is a direct MCP client, not native host tool registration; explain that distinction only if needed. Do not invent a host reload tool or write a replacement network script.
 
 The Agent runs the command; the user only supplies their media request:
 

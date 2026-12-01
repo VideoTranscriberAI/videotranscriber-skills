@@ -37,7 +37,7 @@ class ClientSetupTests(unittest.TestCase):
         return self.helper.setup_client(client, self.config, read_key=lambda: KEY,
                                         verify=lambda key: None, **kwargs)
 
-    def test_codex_preserves_other_settings_and_removes_stale_auth_sources(self):
+    def test_codex_preserves_other_settings_when_saving_a_key(self):
         self.config.write_text('''# keep this comment
 model = "example"
 [mcp_servers.videotranscriber]
@@ -45,7 +45,6 @@ url = "https://videotranscriber.ai/mcp"
 bearer_token_env_var = "VS_API_KEY"
 tool_timeout_sec = 90
 [mcp_servers.videotranscriber.env_http_headers]
-Authorization = "OLD_KEY"
 X-Trace = "TRACE_VARIABLE"
 [mcp_servers.other]
 url = "https://other.invalid/mcp"
@@ -71,14 +70,61 @@ url = "https://other.invalid/mcp"
         self.config.write_text(json.dumps({'theme': 'dark', 'mcpServers': {
             'other': {'type': 'stdio', 'command': 'example'},
             'videotranscriber': {'type': 'http', 'url': 'https://videotranscriber.ai/mcp',
-                                 'headers': {'X-Trace': 'keep'}, 'headersHelper': 'old-command'}}}))
+                                 'headers': {'X-Trace': 'keep', 'Authorization': 'Bearer ' + KEY}}}}))
         self.setup_client('claude-code')
         data = json.loads(self.config.read_text())
         self.assertEqual(data['theme'], 'dark')
         self.assertEqual(data['mcpServers']['other'], {'type': 'stdio', 'command': 'example'})
         entry = data['mcpServers']['videotranscriber']
         self.assertEqual(entry['headers'], {'X-Trace': 'keep', 'Authorization': 'Bearer ' + KEY})
-        self.assertNotIn('headersHelper', entry)
+
+    def test_key_helper_leaves_native_and_mixed_auth_entries_to_the_client(self):
+        endpoint = self.helper.ENDPOINT
+        cases = [
+            ('codex', '[mcp_servers.notes]\nurl = "' + endpoint + '"\n'),
+            ('codex', '[mcp_servers.notes]\nurl = "' + endpoint + '"\nauth = "oauth"\n'
+                      'http_headers = {Authorization = "Bearer old"}\n'),
+            ('codex', '[mcp_servers.notes]\nurl = "' + endpoint + '"\n'
+                      'env_http_headers = {Authorization = "SESSION_CREDENTIAL"}\n'),
+            ('codex', '[mcp_servers.notes]\nurl = "' + endpoint + '"\n'
+                      'bearer_token_env_var = "VS_API_KEY"\n'
+                      'env_http_headers = {Authorization = "OTHER_SOURCE"}\n'),
+        ]
+        for client, fields in [
+            ('claude-code', {'headersHelper': 'client-managed'}),
+            ('cursor', {'auth': {'CLIENT_ID': 'public-client'}}),
+            ('gemini-cli', {'oauth': {'enabled': True}}),
+            ('vscode', {'headers': {'Authorization': 'Bearer ${input:token}'}}),
+            ('copilot-cli', {'oauthClientId': 'public-client', 'headers': {'Authorization': 'Bearer old'}}),
+        ]:
+            root, url_field, _ = self.helper.client_profile(client)
+            cases.append((client, json.dumps({root: {'notes': {url_field: endpoint, **fields}}})))
+        for client, original in cases:
+            for options in ({}, {'replace': True}, {'check': True}):
+                with self.subTest(client=client, options=options, original=original):
+                    self.config.write_text(original)
+                    with self.assertRaises(self.helper.SetupError) as caught:
+                        self.helper.setup_client(client, self.config, read_key=self.fail,
+                                                 verify=self.fail, **options)
+                    self.assertEqual(caught.exception.code, 'client_managed_auth')
+                    self.assertEqual(self.config.read_bytes(), original.encode())
+
+    def test_equivalent_native_endpoint_alias_prevents_a_second_connection(self):
+        original = '{"mcpServers":{"notes":{"url":"https://VideoTranscriber.AI:443/mcp/"}}}'
+        self.config.write_text(original)
+        with self.assertRaises(self.helper.SetupError) as caught:
+            self.setup_client('cursor')
+        self.assertEqual(caught.exception.code, 'client_managed_auth')
+        self.assertEqual(self.config.read_text(), original)
+
+    def test_user_named_codex_key_environment_reference_still_works(self):
+        original = '[mcp_servers.notes]\nurl = "' + self.helper.ENDPOINT + '"\nbearer_token_env_var = "MY_TRANSCRIPTION_KEY"\n'
+        self.config.write_text(original)
+        with patch.dict(os.environ, {'MY_TRANSCRIPTION_KEY': KEY}):
+            result = self.helper.setup_client('codex', self.config, check=True, read_key=self.fail,
+                                              verify=lambda value: self.assertEqual(value, KEY))
+        self.assertEqual(result['status'], 'credential_verified')
+        self.assertEqual(self.config.read_text(), original)
 
     def test_wrong_key_does_not_change_existing_configuration(self):
         self.config.write_text('model = "keep"\n')
@@ -207,7 +253,8 @@ url = "https://other.invalid/mcp"
     def test_existing_connection_with_another_name_is_updated_without_duplicates(self):
         for client, original in (
             ('codex', '[mcp_servers.video_notes]\nurl = "https://videotranscriber.ai/mcp"\nbearer_token_env_var = "VS_API_KEY"\n'),
-            ('claude-code', '{"mcpServers":{"video_notes":{"type":"http","url":"https://videotranscriber.ai/mcp"}}}'),
+            ('claude-code', json.dumps({'mcpServers': {'video_notes': {
+                'type': 'http', 'url': self.helper.ENDPOINT, 'headers': {'Authorization': 'Bearer ' + KEY}}}})),
         ):
             with self.subTest(client=client):
                 self.config.write_text(original)

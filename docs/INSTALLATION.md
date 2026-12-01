@@ -1,6 +1,6 @@
 # Advanced installation
 
-For the recommended plugin installation and natural-language first run, start with the [English README](../README.md) or [中文说明](../README_zh.md). The plugin installs all three Skills. Installing Skills does not supply an API Key.
+For installation choices and a natural-language first run, start with the [English README](../README.md) or [中文说明](../README_zh.md). The local packages install Skills. MCP sign-in takes place in the active client. ChatGPT web uses its workspace's custom MCP settings.
 
 ## Agent Skills CLI
 
@@ -35,13 +35,13 @@ cp -R videotranscriber-skills/skills/transcribe-media ~/.claude/skills/
 cp -R videotranscriber-skills/skills/transcript-insights ~/.claude/skills/
 ```
 
-Standalone installation does not load the Claude plugin's bundled MCP or credential form. Use the [client connection steps](../skills/setup-videotranscriber/references/clients.md).
+Use standalone Skills for native OAuth. The Claude marketplace plugin provides a separate API Key route and can continue using its existing private credential. Use the [client connection steps](../skills/setup-videotranscriber/references/clients.md).
 
 ## Other local clients
 
 The setup helper has adapters for Cursor, WorkBuddy, Windsurf/Cascade, Gemini CLI, GitHub Copilot CLI, VS Code, Cline, and Roo Code. Install all three Skills in a location the active host actually discovers; do not assume a Codex/Claude plugin is installed in another host. For supported clients, the Skills CLI route above can select the target Agent.
 
-Then use ordinary language, such as “Help me turn this video into learning notes: URL.” Setup runs automatically if the transcription tools are missing. A supported local helper opens private input, validates the Key, and saves that client's user connection. The Agent should handle script paths, client arguments, and profile selection. See [client-specific setup](../skills/setup-videotranscriber/references/local-setup.md).
+Then use ordinary language, such as “Help me turn this video into learning notes: URL.” Setup runs automatically if the transcription tools are missing. Reuse the active connection. First-time users can authorize through the client's native OAuth flow. If native OAuth is unavailable or the user selects a Key, use the private Key form or local helper. See [client-specific setup](../skills/setup-videotranscriber/references/clients.md).
 
 ## Updating existing Skills
 
@@ -51,14 +51,14 @@ For first-use acceptance, remove only this service's connection and installed Sk
 
 ## Project installation
 
-Copy a selected Skill directory under the host's project Skills path, such as `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. Keep credentials out of the project and version control. User-wide plugin installation is the recommended beginner route.
+Copy a selected Skill directory under the host's project Skills path, such as `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. Keep credentials out of the project and version control. Choose the installation route for the active client and authentication method.
 
 ## Explicit invocation
 
 Natural-language requests are supported. These forms are useful when multiple installed Skills overlap:
 
 ```text
-Use $setup-videotranscriber to connect Video Transcriber and check the connection.
+Use $setup-videotranscriber to connect Video Transcriber AI and check the connection.
 Use $transcribe-media to transcribe a public media URL.
 Use $transcript-insights to summarize the attached subtitles.
 ```
@@ -79,4 +79,4 @@ Standalone Claude Skills use `/setup-videotranscriber`, `/transcribe-media`, and
 - `.claude-plugin/plugin.json`: canonical Skills plus a plugin MCP entry referencing a sensitive `userConfig.api_key` value. No real credential is bundled.
 - [WorkBuddy packages](WORKBUDDY.md): per-skill upload ZIPs and a Token connector adapter built from canonical sources.
 
-The endpoint accepts a Bearer API Key and does not provide OAuth. A repo marketplace installation is not a public directory listing. These instructions cover the local Codex/plugin connection route; do not assume identical credential UI in every ChatGPT surface. [OpenAI plugin packaging](https://developers.openai.com/plugins/build/plugins) describes the host-specific distribution options.
+The remote endpoint supports client-managed OAuth and Bearer API Keys. Follow the [client connection guide](../skills/setup-videotranscriber/references/clients.md) to reuse a connection or explicitly switch authentication.

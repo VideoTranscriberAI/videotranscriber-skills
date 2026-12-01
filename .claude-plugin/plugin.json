@@ -28,8 +28,8 @@
   "userConfig": {
     "api_key": {
       "type": "string",
-      "title": "Video Transcriber API Key",
-      "description": "Create a Key in the Video Transcriber API console. Transcription uses independent API Quota. Leave empty for transcript-only analysis.",
+      "title": "Video Transcriber AI API Key",
+      "description": "API Key connection for Video Transcriber AI. Use standalone Skills for native OAuth. Transcript-only analysis requires no connection.",
       "sensitive": true,
       "required": false
     }
